@@ -1,0 +1,6 @@
+{
+  "permissions": [
+    { "id": "media.control", "justification": "Play/pause/skip the active media session." },
+    { "id": "clipboard.write", "justification": "Copy the current track name to clipboard on request." }
+  ]
+}

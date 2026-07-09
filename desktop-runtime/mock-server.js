@@ -1,3 +1,8 @@
+// Standalone test double for the real Rust WS server
+// (src-tauri/src/transport/ws/mod.rs), for exercising mobile-runtime
+// without a compiled desktop-runtime binary. Keep the wire format here in
+// sync with the real one: `{ type: "full_sync"|"patch", state|patches,
+// version }` outbound, `{ intent, value? }` inbound (see docs/API_SPEC.md).
 const { WebSocketServer } = require('ws');
 
 const wss = new WebSocketServer({ port: 51337 });
@@ -32,9 +37,9 @@ function generateInitialVCT() {
                         type: "View",
                         props: { style: { flexDirection: 'row', justifyContent: 'space-around', marginVertical: 10 } },
                         children: [
-                            { id: "prev_btn", type: "Button", props: { title: "⏮", onPressIntent: { action: "media.prev" } } },
-                            { id: "play_btn", type: "Button", props: { title: "▶", onPressIntent: { action: "media.play" } } },
-                            { id: "next_btn", type: "Button", props: { title: "⏭", onPressIntent: { action: "media.next" } } },
+                            { id: "prev_btn", type: "Button", props: { title: "⏮", onPressIntent: { intent: "media.previous" } } },
+                            { id: "play_btn", type: "Button", props: { title: "▶", onPressIntent: { intent: "media.playPause" } } },
+                            { id: "next_btn", type: "Button", props: { title: "⏭", onPressIntent: { intent: "media.next" } } },
                         ]
                     }
                 ]
@@ -54,14 +59,14 @@ function generateInitialVCT() {
                         type: "View",
                         props: { style: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 15 } },
                         children: [
-                            { id: "mute_label", type: "Text", props: { children: "Mute Microphone", style: { color: 'white', fontSize: 16 } } },
-                            { 
-                                id: "mute_switch", 
-                                type: "Switch", 
-                                props: { 
+                            { id: "mute_label", type: "SidekickLabel", props: { text: "Mute Microphone", style: { color: 'white', fontSize: 16 } } },
+                            {
+                                id: "mute_switch",
+                                type: "Switch",
+                                props: {
                                     value: isMuted,
-                                    onChangeIntent: { action: "obs.mute" } 
-                                } 
+                                    onChangeIntent: { intent: "obs.toggleMute" }
+                                }
                             }
                         ]
                     },
@@ -70,9 +75,9 @@ function generateInitialVCT() {
                         type: "SidekickGrid",
                         props: { columns: 3 },
                         children: [
-                            { id: "scene1", type: "Button", props: { title: "🎮 Game", color: "#89b4fa", onPressIntent: { action: "obs.scene", scene: "Game" } } },
-                            { id: "scene2", type: "Button", props: { title: "🗣 Just Chat", color: "#f38ba8", onPressIntent: { action: "obs.scene", scene: "Chat" } } },
-                            { id: "scene3", type: "Button", props: { title: "⏸ BRB", color: "#a6e3a1", onPressIntent: { action: "obs.scene", scene: "BRB" } } },
+                            { id: "scene1", type: "Button", props: { title: "🎮 Game", color: "#89b4fa", onPressIntent: { intent: "obs.switchScene", value: "Game" } } },
+                            { id: "scene2", type: "Button", props: { title: "🗣 Just Chat", color: "#f38ba8", onPressIntent: { intent: "obs.switchScene", value: "Chat" } } },
+                            { id: "scene3", type: "Button", props: { title: "⏸ BRB", color: "#a6e3a1", onPressIntent: { intent: "obs.switchScene", value: "BRB" } } },
                         ]
                     }
                 ]
@@ -110,7 +115,7 @@ wss.on('connection', function connection(ws) {
         const intent = JSON.parse(data.toString());
         console.log('Received Intent:', intent);
 
-        if (intent.action === 'obs.mute') {
+        if (intent.intent === 'obs.toggleMute') {
             isMuted = intent.value;
             console.log(`Mic muted: ${isMuted}`);
             

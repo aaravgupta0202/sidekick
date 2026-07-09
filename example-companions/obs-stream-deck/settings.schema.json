@@ -1,0 +1,5 @@
+{
+  "fields": [
+    { "id": "defaultScene", "label": "Default Scene Name", "type": "string", "default": "Main" }
+  ]
+}

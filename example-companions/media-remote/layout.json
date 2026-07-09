@@ -1,0 +1,30 @@
+{
+  "type": "Card",
+  "props": { "title": "Now Playing" },
+  "children": [
+    { 
+      "type": "Label", 
+      "props": { "bind": "state.trackName", "style": { "fontSize": 32, "fontWeight": "800", "color": "#cdd6f4", "marginBottom": 5 } } 
+    },
+    { 
+      "type": "Label", 
+      "props": { "bind": "state.artistName", "style": { "fontSize": 18, "color": "#a6adc8", "marginBottom": 30 } } 
+    },
+    {
+      "type": "Grid",
+      "props": { "columns": 3 },
+      "children": [
+        { "type": "Button", "props": { "label": "⏮", "onPress": { "intent": "media.previous" } } },
+        { "type": "Button", "props": { "label": "⏯", "onPress": { "intent": "media.playPause" } } },
+        { "type": "Button", "props": { "label": "⏭", "onPress": { "intent": "media.next" } } }
+      ]
+    },
+    {
+      "type": "Slider",
+      "props": {
+        "bind": "state.volume",
+        "onChange": { "intent": "media.setVolume" }
+      }
+    }
+  ]
+}

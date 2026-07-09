@@ -21,7 +21,7 @@ use crate::capabilities;
 use crate::companion_host::{compiler, loader, CompanionLogic};
 use crate::permission_broker;
 use serde_json::{json, Value};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
 const SELECT_COMPANION_INTENT: &str = "system.selectCompanion";
@@ -40,6 +40,7 @@ struct Inner {
 }
 
 pub struct StateEngine {
+    companions_dir: PathBuf,
     inner: Mutex<Inner>,
 }
 
@@ -49,6 +50,51 @@ impl StateEngine {
     /// built-in `CompanionLogic` adapter. The first successfully loaded
     /// Companion becomes active by default.
     pub fn new(companions_dir: &Path) -> Arc<Self> {
+        let loaded = Self::load_from_dir(companions_dir);
+        if loaded.is_empty() {
+            eprintln!(
+                "state_engine: no companion could be loaded (missing capability or logic adapter); nothing will render"
+            );
+        }
+
+        Arc::new(Self {
+            companions_dir: companions_dir.to_path_buf(),
+            inner: Mutex::new(Inner {
+                loaded,
+                active_index: 0,
+                version: 0,
+            }),
+        })
+    }
+
+    /// Re-discovers Companion packages under the directory `new` was
+    /// constructed with and replaces the loaded set — this is what lets a
+    /// Companion installed after startup (e.g. via
+    /// `marketplace::download_and_install_companion`) actually show up
+    /// without restarting the desktop runtime. Tries to keep the same
+    /// Companion active by id if it's still present after the rescan;
+    /// otherwise falls back to the first loaded Companion.
+    pub async fn scan_companions(&self) {
+        let loaded = Self::load_from_dir(&self.companions_dir);
+        println!(
+            "state_engine: rescanned, {} companion package(s) now loaded",
+            loaded.len()
+        );
+
+        let mut inner = self.inner.lock().unwrap();
+        let previously_active_id = inner
+            .loaded
+            .get(inner.active_index)
+            .map(|c| c.id.clone());
+
+        inner.active_index = previously_active_id
+            .and_then(|id| loaded.iter().position(|c| c.id == id))
+            .unwrap_or(0);
+        inner.loaded = loaded;
+        inner.version += 1;
+    }
+
+    fn load_from_dir(companions_dir: &Path) -> Vec<LoadedCompanion> {
         let packages = loader::discover(companions_dir);
         println!(
             "state_engine: discovered {} companion package(s) in {:?}",
@@ -101,19 +147,7 @@ impl StateEngine {
             });
         }
 
-        if loaded.is_empty() {
-            eprintln!(
-                "state_engine: no companion could be loaded (missing capability or logic adapter); nothing will render"
-            );
-        }
-
-        Arc::new(Self {
-            inner: Mutex::new(Inner {
-                loaded,
-                active_index: 0,
-                version: 0,
-            }),
-        })
+        loaded
     }
 
     /// Full snapshot in the wire format mobile-runtime's StateStore expects

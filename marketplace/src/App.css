@@ -3,11 +3,12 @@
   --bg-panel: rgba(15, 23, 42, 0.6);
   --bg-card: rgba(30, 41, 59, 0.4);
   --border-color: rgba(255, 255, 255, 0.08);
-  --accent: #06b6d4; /* Electric Cyan */
-  --accent-hover: #0891b2;
-  --accent-glow: rgba(6, 182, 212, 0.5);
-  --accent-fuchsia: #d946ef;
-  --text-main: #f8fafc;
+  --accent: #e0263d; /* Sidekick Red */
+  --accent-hover: #ff4d5e;
+  --accent-glow: rgba(224, 38, 61, 0.5);
+  --accent-deep: #4a0a13; /* deep maroon — gradient depth, pairs with --accent */
+  --danger: #f97316; /* distinct orange so destructive/error states read apart from brand red */
+  --text-main: #ffffff;
   --text-muted: #94a3b8;
   
   --font-main: 'Inter', -apple-system, sans-serif;
@@ -24,9 +25,9 @@ body {
   font-family: var(--font-main);
   background-color: var(--bg-dark);
   color: var(--text-main);
-  background-image: 
-    radial-gradient(circle at 10% 20%, rgba(6, 182, 212, 0.15) 0%, transparent 40%),
-    radial-gradient(circle at 90% 80%, rgba(217, 70, 239, 0.15) 0%, transparent 40%);
+  background-image:
+    radial-gradient(circle at 10% 20%, rgba(224, 38, 61, 0.18) 0%, transparent 40%),
+    radial-gradient(circle at 90% 80%, rgba(255, 255, 255, 0.06) 0%, transparent 40%);
   background-attachment: fixed;
   min-height: 100vh;
   overflow-x: hidden;
@@ -60,7 +61,7 @@ button {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-fuchsia) 100%);
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-deep) 100%);
   color: white;
   padding: 12px 24px;
   border-radius: 12px;
@@ -128,7 +129,7 @@ button {
 }
 
 .logo-icon-wrapper {
-  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-fuchsia) 100%);
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-deep) 100%);
   width: 40px;
   height: 40px;
   border-radius: 10px;
@@ -181,7 +182,7 @@ button {
   transform: translate(-50%, -50%);
   width: 600px;
   height: 400px;
-  background: radial-gradient(circle, rgba(6, 182, 212, 0.15) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(224, 38, 61, 0.15) 0%, transparent 70%);
   pointer-events: none;
   z-index: -1;
   animation: pulseGlow 8s infinite alternate ease-in-out;
@@ -442,7 +443,7 @@ button {
 
 .upload-dropzone:hover {
   border-color: var(--accent);
-  background: rgba(6, 182, 212, 0.05);
+  background: rgba(224, 38, 61, 0.05);
 }
 
 .upload-icon {
@@ -466,4 +467,50 @@ button {
   .companion-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* Toast (in-app notification) — replaces native alert() */
+.toast {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: var(--bg-panel);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-color);
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-main);
+  box-shadow: 0 15px 35px -10px rgba(0, 0, 0, 0.5);
+  z-index: 1100;
+  animation: toastSlideUp 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes toastSlideUp {
+  from { transform: translate(-50%, 12px); opacity: 0; }
+  to { transform: translate(-50%, 0); opacity: 1; }
+}
+
+.toast-success {
+  border-color: rgba(34, 197, 94, 0.35);
+}
+
+.toast-success svg {
+  color: #22c55e;
+  flex-shrink: 0;
+}
+
+.toast-error {
+  border-color: rgba(249, 115, 22, 0.35);
+}
+
+.toast-error svg {
+  color: var(--danger);
+  flex-shrink: 0;
 }

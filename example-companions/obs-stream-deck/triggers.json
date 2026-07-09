@@ -1,0 +1,7 @@
+{
+  "triggers": [
+    { "type": "process", "match": "obs64.exe", "platform": "win32" },
+    { "type": "windowClass", "match": "obs-Main" },
+    { "type": "manual" }
+  ]
+}

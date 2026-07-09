@@ -1,0 +1,12 @@
+{
+  "id": "com.sidekick.media-remote",
+  "name": "Media Remote",
+  "version": "0.1.0",
+  "sdkVersion": "1.0.0",
+  "requiresRuntime": ">=1.0.0",
+  "author": "Sidekick",
+  "license": "MIT",
+  "description": "Playback controls for whatever media session is active on desktop.",
+  "categories": ["media"],
+  "verificationStatus": "unsigned"
+}

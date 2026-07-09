@@ -10,6 +10,11 @@ target/
 *.apk
 *.aab
 
+# ...except the deliberately-checked-in release artifacts
+!final/binaries/*.exe
+!final/binaries/*.apk
+!final/binaries/*.aab
+
 # Temporary Files
 .DS_Store
 *.log
@@ -43,9 +48,6 @@ src-tauri/target/
 .expo/
 android/app/build/
 ios/build/
-
-# Example companions generated locally
-example-companions/
 
 # Local JDK
 jdk17/

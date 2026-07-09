@@ -27,7 +27,7 @@ const TRANSPORT_ADDR: &str = "0.0.0.0:51337";
 // from `src-tauri/`, so this resolves to `sidekick/example-companions`.
 // Real "download a Companion and import it" support means pointing this at
 // a user-writable, persistent directory instead (docs/ARCHITECTURE.md §18).
-const COMPANIONS_DIR: &str = "../../example-companions";
+pub const COMPANIONS_DIR: &str = "../../example-companions";
 
 #[tokio::main]
 async fn main() {
@@ -38,12 +38,15 @@ async fn main() {
         transport::ws::run_server(ws_state, TRANSPORT_ADDR).await;
     });
 
-    let ble_state = state.clone();
-    tokio::spawn(async move {
-        if let Err(e) = transport::bluetooth::run_server(ble_state).await {
-            eprintln!("Bluetooth server failed: {:?}", e);
-        }
-    });
+    #[cfg(target_os = "windows")]
+    {
+        let ble_state = state.clone();
+        tokio::spawn(async move {
+            if let Err(e) = transport::bluetooth::run_server(ble_state).await {
+                eprintln!("Bluetooth server failed: {:?}", e);
+            }
+        });
+    }
 
     let marketplace_state = state.clone();
     tokio::spawn(async move {

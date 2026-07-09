@@ -1,4 +1,4 @@
-import { Text, View, StyleSheet, TextInput, Alert, ScrollView, TouchableOpacity, Animated } from 'react-native';
+import { Text, View, StyleSheet, TextInput, Alert, ScrollView, TouchableOpacity, Animated, Image } from 'react-native';
 import { useState, useEffect, useRef } from 'react';
 import { StateStore, StateMessage, CompanionSummary } from '../src/state_engine/StateStore';
 import { VctRenderer, VctNode } from '../src/renderer/VctRenderer';
@@ -62,10 +62,11 @@ export default function Index() {
   return (
     <View style={styles.container}>
       {/* Background glow effects */}
-      <View style={[styles.glowBlob, { backgroundColor: '#89b4fa', top: -100, left: -50 }]} />
-      <View style={[styles.glowBlob, { backgroundColor: '#a6e3a1', bottom: -100, right: -50 }]} />
+      <View style={[styles.glowBlob, { backgroundColor: '#e0263d', top: -100, left: -50 }]} />
+      <View style={[styles.glowBlob, { backgroundColor: '#ffffff', bottom: -100, right: -50, opacity: 0.06 }]} />
 
       <Animated.View style={[styles.headerCard, { opacity: fadeAnim }]}>
+        <Image source={require('../assets/images/icon.png')} style={styles.brandMark} />
         <Text style={styles.headerTitle}>Companion Remote</Text>
         <Text style={styles.headerSubtitle}>Control your desktop tools</Text>
 
@@ -148,7 +149,6 @@ export default function Index() {
             <Text style={styles.loadingText}>Syncing Virtual Companion Tree...</Text>
           </View>
         )}
-      </Animated.View>
     </View>
   );
 }
@@ -160,12 +160,6 @@ const styles = StyleSheet.create({
     position: 'relative',
     overflow: 'hidden',
   },
-  content: {
-    flex: 1,
-    alignItems: 'center',
-    paddingTop: 60,
-    width: '100%',
-  },
   glowBlob: {
     position: 'absolute',
     width: 300,
@@ -174,38 +168,11 @@ const styles = StyleSheet.create({
     opacity: 0.15,
     filter: 'blur(60px)',
   },
-  appTitle: {
-    fontSize: 32,
-    fontWeight: '800',
-    color: '#f8fafc',
-    marginBottom: 30,
-    letterSpacing: -1,
-  },
-  pairingCard: {
-    backgroundColor: 'rgba(30, 41, 59, 0.4)',
-    padding: 30,
-    borderRadius: 24,
-    width: '85%',
-    maxWidth: 400,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 20 },
-    shadowOpacity: 0.4,
-    shadowRadius: 30,
-  },
-  pairingTitle: {
-    fontSize: 22,
-    fontWeight: '700',
-    color: '#f8fafc',
-    marginBottom: 8,
-  },
-  pairingSubtitle: {
-    fontSize: 14,
-    color: '#94a3b8',
-    marginBottom: 25,
-    textAlign: 'center',
+  brandMark: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    marginBottom: 14,
   },
   input: {
     backgroundColor: 'rgba(15, 23, 42, 0.6)',
@@ -219,22 +186,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.08)',
     marginBottom: 20,
-  },
-  connectButton: {
-    backgroundColor: '#06b6d4',
-    width: '100%',
-    paddingVertical: 16,
-    borderRadius: 14,
-    alignItems: 'center',
-    shadowColor: '#06b6d4',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.4,
-    shadowRadius: 10,
-  },
-  connectButtonText: {
-    color: '#ffffff',
-    fontSize: 18,
-    fontWeight: '700',
   },
   switcherScroll: {
     flexGrow: 0,
@@ -254,9 +205,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   pillActive: {
-    backgroundColor: '#06b6d4',
-    borderColor: '#06b6d4',
-    shadowColor: '#06b6d4',
+    backgroundColor: '#e0263d',
+    borderColor: '#e0263d',
+    shadowColor: '#e0263d',
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.4,
     shadowRadius: 10,
@@ -288,10 +239,7 @@ const styles = StyleSheet.create({
   loadingText: {
     color: '#94a3b8',
     fontSize: 16,
-  }
-});
-
-const extraStyles = StyleSheet.create({
+  },
   headerCard: {
     backgroundColor: 'rgba(30, 41, 59, 0.4)',
     padding: 30,
@@ -333,7 +281,7 @@ const extraStyles = StyleSheet.create({
     borderRadius: 8,
   },
   modeBtnActive: {
-    backgroundColor: '#06b6d4',
+    backgroundColor: '#e0263d',
   },
   modeBtnText: {
     color: '#f8fafc',
@@ -354,7 +302,7 @@ const extraStyles = StyleSheet.create({
     textAlign: 'center',
   },
   connectBtn: {
-    backgroundColor: '#06b6d4',
+    backgroundColor: '#e0263d',
     width: '100%',
     paddingVertical: 16,
     borderRadius: 14,
@@ -386,5 +334,4 @@ const extraStyles = StyleSheet.create({
     fontWeight: '600',
   }
 });
-Object.assign(styles, extraStyles);
 

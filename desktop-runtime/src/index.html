@@ -3,14 +3,31 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sidekick Server</title>
+    <title>Sidekick Engine</title>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap');
-        
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;700;800&display=swap');
+
+        :root {
+            --bg-dark: #0B0F19;
+            --accent: #e0263d;
+            --accent-deep: #4a0a13;
+            --text-main: #ffffff;
+            --text-muted: #94a3b8;
+            --text-faint: #64748b;
+            --border-color: rgba(255, 255, 255, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            font-family: 'Outfit', sans-serif;
-            background: radial-gradient(circle at center, #1e1e2e 0%, #11111b 100%);
-            color: #cdd6f4;
+            font-family: 'Inter', -apple-system, sans-serif;
+            background-color: var(--bg-dark);
+            background-image:
+                radial-gradient(circle at 15% 20%, rgba(224, 38, 61, 0.18) 0%, transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(255, 255, 255, 0.06) 0%, transparent 45%);
+            color: var(--text-main);
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -21,48 +38,44 @@
             overflow: hidden;
         }
 
-        /* Ambient Glow Behind Card */
-        .ambient-glow {
-            position: absolute;
-            width: 400px;
-            height: 400px;
-            background: radial-gradient(circle, rgba(137,180,250,0.15) 0%, rgba(24,24,37,0) 70%);
-            filter: blur(40px);
-            z-index: 0;
-            animation: pulse 4s ease-in-out infinite alternate;
-        }
-
-        @keyframes pulse {
-            0% { transform: scale(1); opacity: 0.8; }
-            100% { transform: scale(1.1); opacity: 1; }
-        }
-
         .card {
             position: relative;
             z-index: 1;
-            background: rgba(30, 30, 46, 0.4);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.05);
+            background: rgba(26, 34, 52, 0.55);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color);
             border-radius: 24px;
-            padding: 40px;
-            width: 80%;
-            max-width: 420px;
+            padding: 36px 32px;
+            width: 82%;
+            max-width: 360px;
             box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-            transition: transform 0.3s ease;
         }
 
-        .card:hover {
-            transform: translateY(-5px);
+        .logo {
+            width: 64px;
+            height: 64px;
+            border-radius: 16px;
+            margin-bottom: 18px;
+            box-shadow: 0 8px 24px -6px rgba(224, 38, 61, 0.5);
         }
 
         h1 {
-            color: #89b4fa;
-            font-size: 32px;
+            font-family: 'Outfit', -apple-system, sans-serif;
+            color: var(--text-main);
+            font-size: 26px;
             font-weight: 700;
-            margin-top: 0;
-            margin-bottom: 25px;
-            letter-spacing: -0.5px;
+            margin: 0 0 4px 0;
+            letter-spacing: -0.4px;
+        }
+
+        .tagline {
+            font-size: 13px;
+            color: var(--text-faint);
+            font-weight: 500;
+            margin-bottom: 24px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
         }
 
         .status-container {
@@ -70,19 +83,20 @@
             align-items: center;
             justify-content: center;
             gap: 12px;
-            background: rgba(17, 17, 27, 0.6);
-            padding: 15px 20px;
+            background: rgba(0, 0, 0, 0.25);
+            padding: 14px 18px;
             border-radius: 12px;
-            margin-bottom: 20px;
-            border: 1px solid rgba(255,255,255,0.02);
+            margin-bottom: 18px;
+            border: 1px solid var(--border-color);
         }
 
         .indicator {
-            width: 10px;
-            height: 10px;
-            background-color: #a6e3a1;
+            width: 9px;
+            height: 9px;
+            flex-shrink: 0;
+            background-color: #22c55e;
             border-radius: 50%;
-            box-shadow: 0 0 10px #a6e3a1;
+            box-shadow: 0 0 10px #22c55e;
             animation: blink 2s infinite;
         }
 
@@ -92,42 +106,36 @@
         }
 
         .port-info {
-            font-size: 16px;
-            color: #a6adc8;
+            font-size: 15px;
+            color: var(--text-muted);
             font-weight: 500;
         }
 
         .port-info strong {
-            color: #cdd6f4;
+            color: var(--text-main);
             font-weight: 700;
         }
 
         .waiting-text {
-            font-size: 15px;
-            color: #9399b2;
-            font-weight: 300;
-        }
-
-        .logo {
-            width: 64px;
-            height: 64px;
-            margin-bottom: 20px;
-            opacity: 0.9;
+            font-size: 13.5px;
+            color: var(--text-faint);
+            font-weight: 400;
         }
     </style>
 </head>
 <body>
-    <div class="ambient-glow"></div>
     <div class="card">
+        <img class="logo" src="assets/icon.png" alt="Sidekick" />
         <h1>Sidekick Engine</h1>
-        
+        <div class="tagline">Desktop Runtime</div>
+
         <div class="status-container">
             <div class="indicator"></div>
             <div class="port-info">WebSocket listening on <strong>:51337</strong></div>
         </div>
 
         <div class="waiting-text">
-            Waiting for a mobile device to pair...
+            Waiting for a mobile device to pair&hellip;
         </div>
     </div>
 </body>

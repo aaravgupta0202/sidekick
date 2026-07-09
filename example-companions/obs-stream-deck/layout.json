@@ -1,0 +1,21 @@
+{
+  "type": "Card",
+  "props": { "title": "Stream Deck" },
+  "children": [
+    {
+      "type": "List",
+      "props": { "bind": "state.scenes" },
+      "children": [
+        { "type": "Button", "props": { "label": "{item.name}", "onPress": { "intent": "obs.switchScene", "value": "{item.name}" } } }
+      ]
+    },
+    {
+      "type": "Toggle",
+      "props": { "label": "Streaming", "bind": "state.isStreaming", "onChange": { "intent": "obs.toggleStream" } }
+    },
+    {
+      "type": "Toggle",
+      "props": { "label": "Recording", "bind": "state.isRecording", "onChange": { "intent": "obs.toggleRecord" } }
+    }
+  ]
+}

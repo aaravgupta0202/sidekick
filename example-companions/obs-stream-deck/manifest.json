@@ -1,0 +1,12 @@
+{
+  "id": "com.sidekick.obs-stream-deck",
+  "name": "OBS Stream Deck",
+  "version": "0.1.0",
+  "sdkVersion": "1.0.0",
+  "requiresRuntime": ">=1.0.0",
+  "author": "Sidekick",
+  "license": "MIT",
+  "description": "Scene switching and stream/record controls for OBS Studio.",
+  "categories": ["streaming", "productivity"],
+  "verificationStatus": "unsigned"
+}

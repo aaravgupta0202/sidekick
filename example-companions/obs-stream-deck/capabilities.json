@@ -1,0 +1,8 @@
+{
+  "required": [
+    { "type": "desktop", "id": "obs" }
+  ],
+  "optional": [
+    { "type": "mobile", "id": "haptics" }
+  ]
+}

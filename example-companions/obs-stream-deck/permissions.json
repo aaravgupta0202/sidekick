@@ -1,0 +1,6 @@
+{
+  "permissions": [
+    { "id": "obs.control", "justification": "Switch OBS scenes and toggle streaming/recording." },
+    { "id": "notifications.show", "justification": "Confirm when a scene switch or stream toggle succeeds." }
+  ]
+}

@@ -1,7 +1,9 @@
-import React, { useState, useEffect } from 'react';
-import { Search, Star, ChevronRight, UploadCloud, LayoutGrid, Monitor, PlaySquare, Smartphone, Camera, PanelLeftDashed, X, User } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { Search, Star, ChevronRight, UploadCloud, LayoutGrid, Monitor, PlaySquare, Smartphone, Camera, PanelLeftDashed, X, User, CheckCircle2, AlertCircle } from 'lucide-react';
 import { supabase } from './lib/supabase';
 import './App.css';
+
+type ToastState = { id: number; message: string; tone: 'success' | 'error' } | null;
 
 // Types
 interface Companion {
@@ -50,6 +52,20 @@ export default function App() {
   const [uploadImages, setUploadImages] = useState<File[]>([]);
   const [isUploading, setIsUploading] = useState(false);
 
+  // In-app toast — replaces native alert(), which renders as unstyled
+  // browser chrome ("<site> says...") instead of matching the app.
+  const [toast, setToast] = useState<ToastState>(null);
+  const toastTimerRef = useRef<number | null>(null);
+
+  const showToast = (message: string, tone: 'success' | 'error' = 'success') => {
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    const id = Date.now();
+    setToast({ id, message, tone });
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast(t => (t?.id === id ? null : t));
+    }, 2600);
+  };
+
   useEffect(() => {
     fetchCompanions();
     
@@ -86,7 +102,7 @@ export default function App() {
       if (error) throw error;
       setShowAuthModal(false);
     } catch (e: any) {
-      alert(e.message);
+      showToast(e.message, 'error');
     } finally {
       setIsAuthLoading(false);
     }
@@ -111,14 +127,14 @@ export default function App() {
       const res = await fetch(`http://localhost:1421/install?id=${companion.package_id}&url=${encodeURIComponent(data.publicUrl)}`);
       
       if (res.ok) {
-        alert('Successfully installed to Desktop Runtime!');
+        showToast('Successfully installed to Desktop Runtime!', 'success');
         // Increment download count
         await supabase.rpc('increment_downloads', { row_id: companion.id });
       } else {
-        alert('Failed to install. Make sure Sidekick Desktop is running.');
+        showToast('Failed to install. Make sure Sidekick Desktop is running.', 'error');
       }
     } catch (e) {
-      alert('Cannot connect to Sidekick Desktop. Is it running?');
+      showToast('Cannot connect to Sidekick Desktop. Is it running?', 'error');
     } finally {
       setDownloadingId(null);
     }
@@ -133,11 +149,11 @@ export default function App() {
 
   const handleUploadSubmit = async () => {
     if (!user) {
-      alert("Please sign in to publish.");
+      showToast('Please sign in to publish.', 'error');
       return;
     }
     if (!uploadName || !uploadFile) {
-      alert('Please provide a name and a .zip package.');
+      showToast('Please provide a name and a .zip package.', 'error');
       return;
     }
     setIsUploading(true);
@@ -179,17 +195,17 @@ export default function App() {
       });
       if (dbError) throw dbError;
 
-      alert('Published successfully!');
+      showToast('Published successfully!', 'success');
       setShowUploadModal(false);
       setUploadName('');
       setUploadDesc('');
       setUploadFile(null);
       setUploadImages([]);
       fetchCompanions();
-      
+
     } catch (e: any) {
       console.error(e);
-      alert(`Upload failed: ${e.message}`);
+      showToast(`Upload failed: ${e.message}`, 'error');
     } finally {
       setIsUploading(false);
     }
@@ -386,6 +402,13 @@ export default function App() {
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {toast && (
+        <div className={`toast toast-${toast.tone}`}>
+          {toast.tone === 'success' ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
+          {toast.message}
         </div>
       )}
     </div>

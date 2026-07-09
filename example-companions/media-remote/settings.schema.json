@@ -1,0 +1,5 @@
+{
+  "fields": [
+    { "id": "preferredDevice", "label": "Spotify Device", "type": "string", "default": "" }
+  ]
+}

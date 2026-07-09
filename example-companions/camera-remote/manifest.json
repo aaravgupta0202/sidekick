@@ -1,0 +1,10 @@
+{
+  "id": "com.custom.qiit4r",
+  "name": "My Custom Companion",
+  "version": "1.0.0",
+  "triggers": [
+    {
+      "type": "manual"
+    }
+  ]
+}

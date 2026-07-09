@@ -121,9 +121,26 @@ Declarative UI tree compiled by the Renderer into a [Virtual Companion Tree](ARC
 
 A `List` node's `props.bind` must resolve to an array; its single child is treated as a template repeated once per array element, with whole-string `"{item.someField}"` placeholders in that template substituted with the matching field from each element (partial-string interpolation isn't supported yet — see `docs/ARCHITECTURE.md` §18.5). `example-companions/obs-stream-deck/layout.json` uses this to render one Button per OBS scene.
 
-## `logic.ts`
+## `logic.ts` (target design) / `logic.js` (what actually runs today)
 
-Optional power-user script, compiled to a sandboxed bundle at pack time. Written against `companion-sdk/runtime-types` — Intents via `request(name, params)`, Lifecycle hooks (`onActivate`, `onSuspend`, …), and `state.get`/`state.set`. Never has ambient filesystem, process, or network access — see [ARCHITECTURE.md §4](ARCHITECTURE.md#4-security-model).
+Target design: an optional power-user script, compiled to a sandboxed bundle at pack time, written against `companion-sdk/runtime-types` — Intents via `request(name, params)`, Lifecycle hooks (`onActivate`, `onSuspend`, …), and `state.get`/`state.set`. Never has ambient filesystem, process, or network access — see [ARCHITECTURE.md §4](ARCHITECTURE.md#4-security-model).
+
+**What actually runs today** (see [ARCHITECTURE.md §18.1](ARCHITECTURE.md#18-implementation-status-mvp)) is different and simpler: if a package has a `logic.js` file (Companion Studio's export always includes one), `desktop-runtime`'s `companion_host/js_logic.rs` runs it directly in a real embedded JS engine (`boa_engine`), one interpreter per Companion. The script defines two plain global functions the runtime calls:
+
+```js
+function state() {
+  return { isPlaying, volume }; // flat object — same shape logic.rs's CompanionLogic::state() returns
+}
+
+function apply_intent(intent, value) {
+  if (intent === "media.playPause") {
+    isPlaying = !isPlaying;
+    Sidekick.pressSystemKey("MediaPlayPause"); // real OS key injection — see the security note below
+  }
+}
+```
+
+`Sidekick.pressSystemKey(name)` is the only host binding exposed, and it calls real OS keyboard injection (`enigo`) with **no Capability or Permission check at that layer** — the one permission check that exists (`permission_broker::check` in `state_engine`, currently always-allow) runs before `apply_intent` is even called, not per-binding. There's no `request()`/`state.get`/`state.set`/Lifecycle-hook API yet, no compilation step from TypeScript, and no sandboxing beyond running on a separate OS thread. Treat this section's target design as aspirational and the code block above as what to actually write today.
 
 ## `settings.schema.json`
 
@@ -145,9 +162,17 @@ Icons and images referenced by `layout.json`.
 
 Free-form release notes, surfaced by the Marketplace on update.
 
-## Companion Bundle (export format)
+## Export format
 
-The artifact a creator actually produces to share a Companion, and what a user downloads to import one — the "export/upload/download/import" loop from the platform vision. No real archive format (zip/tar) or Marketplace packaging exists yet, so `companion-sdk/cli`'s `pack`/`unpack` commands use a single dependency-free JSON file as the MVP stand-in:
+The artifact a creator actually produces to share a Companion, and what a user downloads to import one — the "export/upload/download/import" loop from the platform vision. Two formats exist today (see [ARCHITECTURE.md §18.10](ARCHITECTURE.md#18-implementation-status-mvp) for the divergence this creates); the zip format below is the one actually wired into a working end-to-end flow and should be treated as primary.
+
+### Zip archive (primary — Companion Studio, Marketplace, `marketplace.rs`)
+
+`companion-studio/web`'s **Export Package (.zip)** button produces a standard zip archive containing `manifest.json`, `layout.json`, `logic.js` (not `logic.ts` — see [`logic.ts`/`logic.js`](#logicts-target-design--logicjs-what-actually-runs-today) above), `capabilities.json`, `triggers.json`, and `permissions.json`. This is what gets uploaded to Supabase Storage by the Marketplace frontend (`marketplace/src/App.tsx`'s `handleUploadSubmit`), and what `desktop-runtime`'s `marketplace.rs` `/install?id=&url=` route downloads and extracts when a user clicks Install — which then calls `StateEngine::scan_companions()` to hot-load it with no restart required.
+
+### JSON bundle (secondary — `companion-sdk/cli`, manual/offline use)
+
+A single dependency-free JSON file, useful for validating and moving a hand-authored Companion folder around without needing zip tooling or a Marketplace account:
 
 ```json
 {
@@ -170,4 +195,4 @@ The artifact a creator actually produces to share a Companion, and what a user d
 - `sidekick-cli pack <companionDir> [outFile]` — validates the folder against `companion-sdk/schema/*.json`, refuses to pack an invalid one, then writes every package text file inline and every `assets/*` file base64-encoded (prefixed `base64:`) into one `<id>-<version>.sidekick-companion.json` file.
 - `sidekick-cli unpack <bundle> [outDir]` — reverses it: recreates the folder structure and re-validates the result.
 
-This bundle is not yet wired into the running desktop runtime automatically — `unpack` writes wherever you point it, and `desktop-runtime`'s Companion loader (`companion_host/loader.rs`) currently reads a fixed example-companions path (see `docs/ARCHITECTURE.md` §18.7). Connecting "unpack into the loader's directory" is the remaining step to a real end-to-end import flow. A real archive format and/or Marketplace-native packaging may replace this bundle format once the Marketplace exists.
+Unlike the zip path, this bundle is not wired into the running desktop runtime automatically — `unpack` just writes a folder wherever you point it, and you'd need to place that folder under `desktop-runtime`'s Companions directory yourself for the loader to pick it up. Given the zip path now covers the same job end-to-end, this format is a candidate for retirement rather than something to keep building out further — see the architecture doc's note on reconciling the two.

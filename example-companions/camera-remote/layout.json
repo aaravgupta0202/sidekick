@@ -1,0 +1,58 @@
+{
+  "type": "Card",
+  "props": {
+    "title": "My Custom Companion"
+  },
+  "children": [
+    {
+      "type": "Grid",
+      "props": {
+        "columns": 3,
+        "style": {}
+      },
+      "children": [
+        {
+          "type": "Button",
+          "props": {
+            "label": "Photo",
+            "style": {},
+            "onPress": {
+              "intent": "camera.shutter"
+            }
+          }
+        },
+        {
+          "type": "Button",
+          "props": {
+            "label": "Record",
+            "style": {},
+            "onPress": {
+              "intent": "camera.record"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "Slider",
+      "props": {
+        "bind": "state.zoom",
+        "style": {},
+        "onChange": {
+          "intent": "camera.zoom"
+        }
+      }
+    },
+    {
+      "type": "Toggle",
+      "props": {
+        "label": "Flash",
+        "style": {},
+        "bind": "state.flash",
+        "onChange": {
+          "intent": "camera.flash"
+        }
+      }
+    }
+  ]
+}

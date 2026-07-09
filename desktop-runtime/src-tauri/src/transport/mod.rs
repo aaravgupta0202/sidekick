@@ -16,4 +16,10 @@ pub mod ws;
 //     fn on_message(&mut self, handler: Box<dyn Fn(&[u8])>);
 //     fn disconnect(&mut self);
 // }
+
+// Windows-only: built on the `windows` crate's Bluetooth GATT bindings,
+// which don't exist on other targets. Guard here (not just by convention)
+// so `cargo build` on macOS/Linux — planned for Beta, see docs/ROADMAP.md —
+// doesn't fail trying to compile this module at all.
+#[cfg(target_os = "windows")]
 pub mod bluetooth;

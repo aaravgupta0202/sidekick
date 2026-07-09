@@ -5,9 +5,10 @@ use zip::ZipArchive;
 use std::fs;
 use std::io;
 use std::path::PathBuf;
+use std::sync::Arc;
 use crate::state_engine::StateEngine;
 
-pub async fn run_server(state: StateEngine, port: u16) {
+pub async fn run_server(state: Arc<StateEngine>, port: u16) {
     let cors = warp::cors()
         .allow_any_origin()
         .allow_headers(vec!["User-Agent", "Sec-Fetch-Mode", "Referer", "Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", "content-type"])
@@ -17,7 +18,8 @@ pub async fn run_server(state: StateEngine, port: u16) {
         .and(warp::query::<std::collections::HashMap<String, String>>())
         .and(warp::any().map(move || state.clone()))
         .and_then(handle_install)
-        .with(cors);
+        .with(cors)
+        .boxed();
 
     println!("Marketplace local server listening on http://127.0.0.1:{}", port);
     warp::serve(install_route).run(([127, 0, 0, 1], port)).await;
@@ -25,7 +27,7 @@ pub async fn run_server(state: StateEngine, port: u16) {
 
 async fn handle_install(
     params: std::collections::HashMap<String, String>,
-    state: StateEngine,
+    state: Arc<StateEngine>,
 ) -> Result<impl warp::Reply, Infallible> {
     if let (Some(id), Some(url)) = (params.get("id"), params.get("url")) {
         match download_and_install_companion(id, url, &state).await {
@@ -56,7 +58,7 @@ async fn download_and_install_companion(id: &str, url: &str, state: &StateEngine
     fs::write(&zip_path, &bytes)?;
 
     // Extract
-    let extract_target = PathBuf::from("../../example-companions").join(id);
+    let extract_target = PathBuf::from(crate::COMPANIONS_DIR).join(id);
     if extract_target.exists() {
         fs::remove_dir_all(&extract_target)?;
     }

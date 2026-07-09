@@ -1,0 +1,7 @@
+{
+  "triggers": [
+    { "type": "process", "match": "Spotify.exe", "platform": "win32" },
+    { "type": "processName", "match": "Spotify", "platform": "darwin" },
+    { "type": "manual" }
+  ]
+}
