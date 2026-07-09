@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sidekick.dev/schema/manifest.schema.json",
+  "title": "Companion Manifest",
+  "type": "object",
+  "required": ["id", "name", "version", "sdkVersion", "requiresRuntime", "author", "license", "verificationStatus"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9.-]+$" },
+    "name": { "type": "string", "minLength": 1 },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "sdkVersion": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "requiresRuntime": { "type": "string" },
+    "author": { "type": "string" },
+    "license": { "type": "string" },
+    "description": { "type": "string" },
+    "categories": { "type": "array", "items": { "type": "string" } },
+    "checksum": { "type": "string" },
+    "signature": { "type": "string" },
+    "publisherIdentity": { "type": "string" },
+    "verificationStatus": {
+      "type": "string",
+      "enum": ["unsigned", "signed", "verified-publisher"]
+    }
+  },
+  "additionalProperties": false
+}

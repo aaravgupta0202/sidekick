@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sidekick.dev/schema/permissions.schema.json",
+  "title": "Companion Permissions",
+  "type": "object",
+  "required": ["permissions"],
+  "properties": {
+    "permissions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "justification"],
+        "properties": {
+          "id": { "type": "string" },
+          "justification": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

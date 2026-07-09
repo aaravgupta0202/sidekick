@@ -1,0 +1,9 @@
+{
+  "name": "sidekick-desktop-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Tray UI, pairing screen, and permission prompts for the Sidekick desktop runtime.",
+  "scripts": {
+    "dev": "echo \"scaffold placeholder — no build configured yet\""
+  }
+}

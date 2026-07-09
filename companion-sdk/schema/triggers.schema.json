@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sidekick.dev/schema/triggers.schema.json",
+  "title": "Companion Triggers",
+  "type": "object",
+  "required": ["triggers"],
+  "properties": {
+    "triggers": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/trigger" }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "trigger": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "process",
+            "processName",
+            "windowTitle",
+            "windowClass",
+            "url",
+            "mimeType",
+            "fileExtension",
+            "protocolHandler",
+            "manual",
+            "custom"
+          ]
+        },
+        "match": { "type": "string" },
+        "mode": { "type": "string", "enum": ["exact", "glob", "regex"] },
+        "platform": { "type": "string", "enum": ["win32", "darwin", "linux"] },
+        "requiresBridge": { "type": "string" },
+        "pluginId": { "type": "string" }
+      },
+      "if": {
+        "properties": { "type": { "enum": ["manual", "custom"] } }
+      },
+      "then": {},
+      "else": {
+        "required": ["type", "match"]
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sidekick.dev/schema/capabilities.schema.json",
+  "title": "Companion Capabilities",
+  "type": "object",
+  "properties": {
+    "required": { "type": "array", "items": { "$ref": "#/$defs/capabilityRef" } },
+    "optional": { "type": "array", "items": { "$ref": "#/$defs/capabilityRef" } }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "capabilityRef": {
+      "type": "object",
+      "required": ["type", "id"],
+      "properties": {
+        "type": { "type": "string", "enum": ["desktop", "mobile"] },
+        "id": { "type": "string" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

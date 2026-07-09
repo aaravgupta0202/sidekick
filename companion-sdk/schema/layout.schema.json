@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sidekick.dev/schema/layout.schema.json",
+  "title": "Companion Layout (compiles to a Virtual Companion Tree)",
+  "$ref": "#/$defs/node",
+  "$defs": {
+    "node": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "Button", "Toggle", "Slider", "Label", "Image", "Card", "Grid",
+            "List", "Terminal", "Joystick", "Touchpad", "Keyboard",
+            "TextField", "ColorPicker", "ProgressBar", "Chart", "Tabs",
+            "Modal", "Notification", "CameraView", "QRScanner", "CustomCanvas"
+          ]
+        },
+        "props": { "type": "object" },
+        "children": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/node" }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

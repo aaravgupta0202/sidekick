@@ -1,0 +1,40 @@
+Due to temporary environment constraints, the raw binaries were not generated automatically.
+
+To compile these binaries yourself, run the following commands:
+
+1. Desktop Server (.exe):
+   cd desktop-runtime/src-tauri
+   cargo build --release
+   The output will be in: target/release/sidekick-desktop-runtime.exe
+
+2. Companion Studio (.exe):
+   cd companion-studio/web
+   npx tauri build
+   The output will be in: src-tauri/target/release/companion-studio.exe
+
+3. Mobile Remote (.apk):
+   (You must have a free Expo account to use EAS Cloud Builds. Sign up here: https://expo.dev/signup)
+   cd mobile-runtime
+   npm install -g eas-cli
+   eas login
+   eas build -p android --profile preview
+   This will output a download link to your built APK.
+
+=======================================================
+RAPID TESTING (Over-The-Air Updates)
+=======================================================
+
+Because the Mobile Remote uses native Bluetooth (BLE), it cannot be tested in the standard "Expo Go" app from the App Store. However, you can create a custom "Development Build" to achieve the same QR-code rapid testing:
+
+1. Create a Development Build:
+   cd mobile-runtime
+   eas build --profile development --platform android
+   
+2. Install it ONCE:
+   Download the resulting APK from the link provided and install it on your Android phone.
+
+3. Rapid Testing (Scan QR):
+   Whenever you edit the React Native code, just run:
+   npx expo start --dev-client
+   
+   Scan the QR code using your Android camera. Your phone will open your custom Development Build app and instantly load your JavaScript changes over your local Wi-Fi network without ever needing to compile an APK again!

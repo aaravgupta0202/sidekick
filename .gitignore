@@ -1,0 +1,52 @@
+# Dependencies
+node_modules/
+package-lock.json
+
+# Build Outputs
+dist/
+build/
+target/
+*.exe
+*.apk
+*.aab
+
+# Temporary Files
+.DS_Store
+*.log
+.temp/
+.tmp/
+temp/
+tmp/
+*.sqlite
+database.sqlite
+
+# Environment Files
+.env
+.env.local
+.env.development
+.env.test
+.env.production
+
+# IDEs and Editors
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Rust / Tauri
+src-tauri/target/
+
+# React Native / Expo
+.expo/
+android/app/build/
+ios/build/
+
+# Example companions generated locally
+example-companions/
+
+# Local JDK
+jdk17/
+**/jdk17/
