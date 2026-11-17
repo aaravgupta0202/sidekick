@@ -3,11 +3,11 @@ import { Ionicons } from '@expo/vector-icons';
 
 export default function Layout() {
   return (
-    <Tabs screenOptions={{ 
+    <Tabs screenOptions={{
       headerShown: false,
-      tabBarStyle: { backgroundColor: '#09090b', borderTopColor: '#27272a' },
-      tabBarActiveTintColor: '#8b5cf6',
-      tabBarInactiveTintColor: '#a1a1aa'
+      tabBarStyle: { backgroundColor: '#0B0F19', borderTopColor: 'rgba(255,255,255,0.08)' },
+      tabBarActiveTintColor: '#e0263d',
+      tabBarInactiveTintColor: '#64748b'
     }}>
       <Tabs.Screen
         name="index"

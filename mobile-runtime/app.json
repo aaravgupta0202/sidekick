@@ -16,6 +16,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.sidekick.mobile",
+      "usesCleartextTraffic": true,
       "permissions": [
         "android.permission.BLUETOOTH",
         "android.permission.BLUETOOTH_ADMIN",

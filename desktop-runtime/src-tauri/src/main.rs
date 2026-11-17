@@ -22,6 +22,29 @@ use state_engine::StateEngine;
 use std::path::Path;
 
 const TRANSPORT_ADDR: &str = "0.0.0.0:51337";
+const TRANSPORT_PORT: u16 = 51337;
+
+/// Best-effort LAN IP so the status page can show users what to type into
+/// the mobile app, instead of making them go find it in `ipconfig`/System
+/// Settings themselves. Works by asking the OS which local interface it
+/// would route through to reach the public internet — that's normally the
+/// LAN-facing adapter (Wi-Fi/Ethernet), without needing to enumerate every
+/// interface or add a networking dependency for it.
+#[tauri::command]
+fn get_local_ip() -> String {
+    use std::net::UdpSocket;
+    let probe = || -> std::io::Result<String> {
+        let socket = UdpSocket::bind("0.0.0.0:0")?;
+        socket.connect("8.8.8.8:80")?;
+        Ok(socket.local_addr()?.ip().to_string())
+    };
+    probe().unwrap_or_else(|_| "Unavailable — check your network connection".to_string())
+}
+
+#[tauri::command]
+fn get_transport_port() -> u16 {
+    TRANSPORT_PORT
+}
 
 // Relative to the running binary's working directory — `tauri dev` runs
 // from `src-tauri/`, so this resolves to `sidekick/example-companions`.
@@ -54,6 +77,7 @@ async fn main() {
     });
 
     tauri::Builder::default()
+        .invoke_handler(tauri::generate_handler![get_local_ip, get_transport_port])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

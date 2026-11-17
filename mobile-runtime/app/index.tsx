@@ -9,6 +9,12 @@ export default function Index() {
   const [ip, setIp] = useState('192.168.1.10');
   const [transportMode, setTransportMode] = useState<'wifi' | 'bluetooth'>('wifi');
   const [status, setStatus] = useState('Disconnected');
+  // Tracks whether the current connection attempt ever actually opened, so
+  // onClose (which always fires, even right after a failed attempt) can
+  // tell a real disconnect apart from a connection that never succeeded —
+  // without this, a failed attempt's error gets silently overwritten by
+  // onClose's generic "Disconnected" a moment later.
+  const hasOpenedRef = useRef(false);
   const transport = useRef<WsTransport | BleTransport>(new WsTransport());
   const store = useRef(new StateStore());
   const [vct, setVct] = useState<VctNode | null>(null);
@@ -35,11 +41,20 @@ export default function Index() {
   }, []);
 
   const connect = () => {
-    setStatus(`Connecting...`);
+    const targetIp = ip.trim();
+    if (!targetIp) {
+      Alert.alert('Missing IP', 'Enter your desktop\'s IP address first — it\'s shown on the Sidekick Engine window.');
+      return;
+    }
+    setStatus('Connecting...');
+    hasOpenedRef.current = false;
     transport.current.disconnect();
     transport.current = transportMode === 'wifi' ? new WsTransport() : new BleTransport();
-    transport.current.connect(ip, 51337, {
-      onOpen: () => setStatus('Connected'),
+    transport.current.connect(targetIp, 51337, {
+      onOpen: () => {
+        hasOpenedRef.current = true;
+        setStatus('Connected');
+      },
       onMessage: (data) => {
         try {
           const msg = JSON.parse(data) as StateMessage;
@@ -48,8 +63,16 @@ export default function Index() {
           console.error('Failed to parse incoming message', err);
         }
       },
-      onClose: () => setStatus('Disconnected'),
-      onError: (message) => setStatus(`Error: ${message}`),
+      onClose: () => {
+        setStatus(hasOpenedRef.current
+          ? 'Disconnected'
+          : 'Could not reach that address — check the IP and that Sidekick Desktop is running');
+      },
+      onError: () => {
+        // onClose always follows onError for a WebSocket and gives a
+        // clearer message than the browser's generic error event does —
+        // this just prevents the two from racing to set status.
+      },
     });
   };
 
@@ -59,8 +82,13 @@ export default function Index() {
     }
   };
 
+  // When there's no render area to fill (not connected, or connected but
+  // still syncing), center the card in the viewport instead of pinning it
+  // to the top with a big dead void below it.
+  const showingRenderArea = status === 'Connected' && !!vct;
+
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, !showingRenderArea && styles.containerCentered]}>
       {/* Background glow effects */}
       <View style={[styles.glowBlob, { backgroundColor: '#e0263d', top: -100, left: -50 }]} />
       <View style={[styles.glowBlob, { backgroundColor: '#ffffff', bottom: -100, right: -50, opacity: 0.06 }]} />
@@ -89,11 +117,12 @@ export default function Index() {
           <View style={styles.connectionBox}>
             <View style={styles.inputWrapper}>
               <Text style={styles.inputLabel}>Desktop IP</Text>
-              <TextInput 
+              <TextInput
                 style={styles.input}
                 value={ip}
                 onChangeText={setIp}
-                keyboardType="numeric"
+                autoCapitalize="none"
+                autoCorrect={false}
                 placeholder="192.168.x.x"
                 placeholderTextColor="#A0ABC0"
               />
@@ -106,7 +135,7 @@ export default function Index() {
         
         {transportMode === 'bluetooth' && (
           <View style={styles.connectionBox}>
-            <Text style={styles.inputLabel}>Ensure Desktop is paired and broadcasting BLE.</Text>
+            <Text style={styles.inputLabel}>Experimental: the desktop side of Bluetooth pairing is still incomplete. Use Wi-Fi for now.</Text>
             <TouchableOpacity style={styles.connectBtn} onPress={connect}>
               <Text style={styles.connectBtnText}>Scan & Connect</Text>
             </TouchableOpacity>
@@ -159,6 +188,12 @@ const styles = StyleSheet.create({
     backgroundColor: '#0B0F19',
     position: 'relative',
     overflow: 'hidden',
+    alignItems: 'center',
+    paddingTop: 60,
+  },
+  containerCentered: {
+    justifyContent: 'center',
+    paddingTop: 0,
   },
   glowBlob: {
     position: 'absolute',
@@ -315,23 +350,27 @@ const styles = StyleSheet.create({
   },
   statusBadge: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     marginTop: 20,
     backgroundColor: 'rgba(15, 23, 42, 0.6)',
     paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 20,
+    paddingVertical: 8,
+    borderRadius: 14,
+    maxWidth: '100%',
   },
   statusIndicator: {
     width: 8,
     height: 8,
     borderRadius: 4,
     marginRight: 8,
+    marginTop: 3,
+    flexShrink: 0,
   },
   statusText: {
     color: '#f8fafc',
     fontSize: 12,
     fontWeight: '600',
+    flexShrink: 1,
   }
 });
 
